@@ -67,6 +67,9 @@ Make sure to format the service_name like this: /<node_name>/change_state
                             transition_id="3"/> <!--Transition to Activate State-->
 ```
 
+## LogInfo
+`LogInfo` logs `message` on the BT host node's logger when loaded through `load_plugins` (`BT_REGISTER_ROS_NODES`), and on `rclcpp::get_logger("LogInfo")` when loaded as a plain BT plugin (`BT_REGISTER_NODES`).
+
 ## Authors
 - [@LocoHao](https://github.com/LocoHao)
 

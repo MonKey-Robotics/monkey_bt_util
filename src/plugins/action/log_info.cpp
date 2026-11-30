@@ -3,9 +3,29 @@
 namespace monkey_bt_util
 {
 
-// Constructor definition
+namespace
+{
+// The host node's logger, or the "LogInfo" logger if the node is gone.
+rclcpp::Logger host_logger(const BT::RosNodeParams& params)
+{
+    if (auto node = params.nh.lock())
+    {
+        return node->get_logger();
+    }
+    return rclcpp::get_logger("LogInfo");
+}
+} // namespace
+
+// Constructor definitions
 LogInfo::LogInfo(const std::string& name, const BT::NodeConfig& config)
-  : BT::SyncActionNode(name, config)
+  : BT::SyncActionNode(name, config),
+    logger_(rclcpp::get_logger("LogInfo"))
+{ }
+
+LogInfo::LogInfo(const std::string& name, const BT::NodeConfig& config,
+                 const BT::RosNodeParams& params)
+  : BT::SyncActionNode(name, config),
+    logger_(host_logger(params))
 { }
 
 // Define the static method to provide ports
@@ -22,20 +42,21 @@ BT::NodeStatus LogInfo::tick()
     // Check if expected is valid. If not, throw its error
     if (!msg)
     {
-        throw BT::RuntimeError("missing required input [message]: ", 
+        throw BT::RuntimeError("missing required input [message]: ",
                                 msg.error() );
     }
     // Use the method value() to extract the valid message.
-    RCLCPP_INFO(rclcpp::get_logger("LogInfo"), msg.value().c_str());
+    // Passed as data, never as the format string.
+    RCLCPP_INFO(logger_, "%s", msg.value().c_str());
     return BT::NodeStatus::SUCCESS;
 }
 
 } // namespace monkey_bt_util
 
 #include "behaviortree_ros2/plugins.hpp"
-BT_REGISTER_ROS_NODES(factory, /* params */)
+BT_REGISTER_ROS_NODES(factory, params)
 {
-    factory.registerNodeType<monkey_bt_util::LogInfo>("LogInfo");
+    factory.registerNodeType<monkey_bt_util::LogInfo>("LogInfo", params);
 }
 
 #include "behaviortree_cpp/bt_factory.h"
